@@ -13,3 +13,17 @@ figures
 .pytest_cache
 .venv/
 *.egg-info/
+
+# checkpoints
+*.pth
+*.ckpt
+*.safetensors
+
+# experiment tracking / logs
+wandb/
+*.log
+moabb_results/
+
+# secrets
+.env
+.env.*

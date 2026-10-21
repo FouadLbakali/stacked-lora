@@ -1,17 +1,17 @@
-"""Sweep LaBraM x {global, subject-specific, stacked} x {seed} on
-bciciv2a + zuo2025, loading each dataset's raw tensors only once per process
-instead of once per run.
+"""Sweep {reve, labram, luna} x {bciciv2a, physionet, zuo2025} x {seed} x
+{linear, global, subject-specific, stacked}: the 108 runs behind the paper's
+results, one JSON per run under results/new_<model>/.
 
-Equivalent to the chain of 18 `python main.py --model labram --bf16 ...`
-invocations, but `paradigm.get_data` / `_load_zuo2025_data` (the slow MOABB
-preprocessing pass) runs once per dataset; only the seed-dependent split is
-rebuilt for each iteration.
+Equivalent to the chain of `stacked-lora --model <model> --bf16 ...`
+invocations, but for the per-subject loaders (global, subject-specific,
+stacked) the slow MOABB preprocessing pass runs once per (dataset, model);
+only the seed-dependent split is rebuilt for each iteration. Linear probing
+goes through `load_loaders` and reloads the data on every run.
 
-Safe for LaBraM specifically because the model's yaml uses scaler=null
-(normalize="labram"), so X is just multiplied by a constant scale_factor
-inside `_split_dataset` — no train-stat-dependent z-score. Do not reuse this
-script as-is with REVE (normalize="zscore" fits stats on the train split,
-which changes with the seed).
+The cache stores the data before any split-dependent step: normalization
+(z-score fit on the train split for REVE, constant scale for LaBraM / LUNA)
+and clamping are applied inside `_split_dataset`, after the seed-dependent
+split, so cached and uncached runs see the same inputs.
 """
 
 import gc
@@ -139,7 +139,7 @@ def _build_combos(model):
 
 def main():
     for model in MODELS:
-        os.makedirs(f"results/{model}", exist_ok=True)
+        os.makedirs(f"results/new_{model}", exist_ok=True)
         combos = _build_combos(model)
         for i, (dataset, seed, mode, results_out) in enumerate(combos, 1):
             print("\n" + "#" * 72)

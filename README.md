@@ -1,57 +1,60 @@
 # Stacked LoRA
 
-Subject-adaptive parameter-efficient fine-tuning of EEG foundation models (**REVE**, **LaBraM**, **LUNA**) using **Stacked LoRA** for motor-imagery decoding.
+Subject-adaptive fine-tuning of EEG foundation models (REVE, LaBraM, LUNA) for motor-imagery decoding.
 
-Code accompanying the paper *"Stacked LoRA for Subject-Adaptive EEG Foundation Models in Motor Imagery Decoding"* (Aymen Sarhane, Fouad Lbakali, Mouad Souissi, Jonathan Lys, and Giulia Lioi, 2026).
+[![arXiv](https://img.shields.io/badge/arXiv-2607.03094-b31b1b.svg)](https://arxiv.org/abs/2607.03094)
+[![Python ≥ 3.11](https://img.shields.io/badge/python-%E2%89%A5%203.11-blue.svg)](https://www.python.org/)
 
-## Installation
+<p align="center">
+  <img src="assets/method.jpg" alt="Stacked LoRA: frozen backbone with a shared global LoRA adapter and per-subject LoRA adapters" width="560">
+</p>
 
-Requires Python ≥ 3.10 and [uv](https://docs.astral.sh/uv/).
+Each targeted linear layer of a frozen backbone gets a **global** LoRA adapter
+shared by all subjects plus a **subject-specific** adapter routed per sample;
+both are trained jointly with a shared head, and can be merged into one model
+per subject after training.
 
-```bash
-uv sync
-```
-
-This creates a virtual environment, installs the dependencies (exact versions
-pinned in `uv.lock`), and installs the `stacked_lora` package in editable mode.
-With plain pip instead: `pip install -e .`.
-
-- Pretrained backbones are downloaded from the Hugging Face Hub
-  (`brain-bzh/reve-base`, `braindecode/labram-pretrained`, `PulpBio/LUNA`).
-- EEG datasets are downloaded via [MOABB](https://moabb.neurotechx.com/).
+<p align="center">
+  <img src="assets/bciciv2a_subjects_bars.png" alt="Per-subject and overall test accuracy on BCIC IV-2a with REVE" width="820">
+</p>
 
 ## Usage
 
 ```bash
-uv run stacked-lora --model reve --mode linear --dataset bciciv2a --epochs 25 --seed 42
+uv sync
+uv run stacked-lora --model reve --mode stacked --dataset bciciv2a --seed 42
 ```
 
-Key options (`uv run stacked-lora --help` for the full list):
+- `--model` `reve` | `labram` | `luna`
+- `--mode` `linear` | `global` | `subject-specific` | `stacked`
+- `--dataset` `bciciv2a` | `physionet` | `zuo2025`
 
-- `--model` — `reve` | `labram` | `luna`
-- `--mode` — `linear` (linear probing) | `global` (single shared LoRA) |
-  `subject-specific` (per-subject LoRA) | `stacked`
-- `--dataset` — `bciciv2a` | `physionet` | `zuo2025`
+Backbones are downloaded from the Hugging Face Hub and datasets via
+[MOABB](https://moabb.neurotechx.com/). See `uv run stacked-lora --help` for all options.
 
-## Project structure
+To reproduce the paper (results in `results/new_<model>/`):
 
-```
-stacked_lora/         # library + CLI (installable package)
-  main.py             # CLI entry point (the `stacked-lora` command)
-  data.py             # dataset loading & preprocessing (MOABB)
-  engine.py           # train / eval primitives
-  trainer.py          # training loop, scheduler, early stopping
-  stages.py           # fine-tuning stages (linear / global / per-subject / stacked)
-  multilora.py        # per-subject multi-LoRA routing
-  labram_zoo.py       # LaBraM backbone wrapper
-  luna_zoo.py         # LUNA backbone wrapper
-  luna_module/        # LUNA model implementation
-  configs/            # model preprocessing/LoRA configs + dataset shapes (package data)
-scripts/              # experiment sweeps & plotting helpers
+```bash
+uv run python scripts/run_all.py
+uv run python scripts/plot_subjects_bciciv2a.py
 ```
 
-## Scripts
+## Citation
 
-- `scripts/run_all.py` — the script used to obtain all the results from the paper.
-- `scripts/plot_subjects_bciciv2a.py` — per-subject result figures for BCIC IV-2a.
-- `scripts/umap_class_x_strategy.py` — UMAP of REVE embeddings on BCIC IV-2a (3 strategies × 4 classes).
+```bibtex
+@misc{sarhane2026stackedlora,
+  title         = {Stacked LoRA for Subject-Adaptive EEG Foundation Models in Motor Imagery Decoding},
+  author        = {Sarhane, Aymen and Lbakali, Fouad and Souissi, Mouad and Lys, Jonathan and Lioi, Giulia},
+  year          = {2026},
+  eprint        = {2607.03094},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2607.03094}
+}
+```
+
+Built on [REVE](https://huggingface.co/brain-bzh/reve-base),
+[LaBraM](https://github.com/935963004/LaBraM) (via
+[braindecode](https://github.com/braindecode/braindecode)),
+[LUNA](https://github.com/pulp-bio/BioFoundation) and
+[MOABB](https://github.com/NeuroTechX/moabb).

@@ -2,16 +2,6 @@ import argparse
 import json
 import os
 
-# # Redirect MNE / MOABB caches away from $HOME (which is not writable here).
-# _CACHE_ROOT = "/users/local/REVE-FT/.cache"
-# os.makedirs(_CACHE_ROOT, exist_ok=True)
-# os.makedirs(os.path.join(_CACHE_ROOT, "mne_data"), exist_ok=True)
-# os.environ.setdefault("_MNE_FAKE_HOME_DIR", _CACHE_ROOT)
-# os.environ.setdefault("MNE_DATA", os.path.join(_CACHE_ROOT, "mne_data"))
-# os.environ.setdefault("MNE_DATASETS_BNCI_PATH", os.environ["MNE_DATA"])
-# os.environ.setdefault("MOABB_RESULTS", os.path.join(_CACHE_ROOT, "moabb_results"))
-# os.environ.setdefault("XDG_CACHE_HOME", _CACHE_ROOT)
-
 import torch
 import yaml
 from transformers import AutoModel, set_seed
@@ -36,7 +26,7 @@ NUM_CLASSES = {name: cfg["num_classes"] for name, cfg in _DATASETS.items()}
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description='REVE Training')
+    parser = argparse.ArgumentParser(description='Stacked LoRA fine-tuning of EEG foundation models')
     parser.add_argument('--mode', default="linear",
                         choices=["linear", "global", "subject-specific",
                                  "stacked"])

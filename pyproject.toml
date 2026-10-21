@@ -1,10 +1,14 @@
 [project]
 name = "stacked-lora"
 version = "0.1.0"
-description = "Fine-tuning EEG foundation models (REVE, LaBraM, LUNA) for motor-imagery and related BCI tasks."
+description = "Stacked LoRA: subject-adaptive parameter-efficient fine-tuning of EEG foundation models (REVE, LaBraM, LUNA) for motor-imagery decoding."
 readme = "README.md"
-requires-python = ">=3.10"
-authors = [{ name = "Fouad" }]
+requires-python = ">=3.11"
+authors = [
+    { name = "Aymen Sarhane" },
+    { name = "Fouad Lbakali" },
+    { name = "Mouad Souissi" },
+]
 dependencies = [
     "torch",
     "numpy",
@@ -21,7 +25,12 @@ dependencies = [
     "tqdm",
     "moabb",
     "umap-learn",
+    "braindecode>=1.5.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/FouadLbakali/stacked-lora"
+Paper = "https://arxiv.org/abs/2607.03094"
 
 [project.scripts]
 stacked-lora = "stacked_lora.main:main"
